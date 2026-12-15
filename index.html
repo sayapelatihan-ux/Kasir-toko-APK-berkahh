@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kasir Toko ATK - Pemrograman Terstruktur</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#f1f5f9;padding:20px}
+header{background:#2563eb;color:#fff;padding:20px;border-radius:12px;text-align:center;margin-bottom:20px}
+.container{display:grid;grid-template-columns:2fr 1fr;gap:20px;max-width:1000px;margin:auto}
+@media(max-width:768px){.container{grid-template-columns:1fr}}
+.produk-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.card{background:#fff;padding:15px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);text-align:center}
+.card .emoji{font-size:45px}
+.card h3{margin:10px 0 5px;font-size:16px}
+.card .harga{color:#2563eb;font-weight:bold;margin-bottom:10px}
+.card button{background:#2563eb;color:#fff;border:none;padding:8px 15px;border-radius:8px;cursor:pointer;width:100%}
+.keranjang{background:#fff;padding:20px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);height:fit-content}
+.item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:14px}
+.item button{background:#ef4444;color:#fff;border:none;width:22px;height:22px;border-radius:50%;cursor:pointer}
+.total{margin-top:15px;font-size:14px;line-height:1.8}
+.bayar input{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin-bottom:10px}
+.bayar button{width:100%;padding:11px;border:none;border-radius:8px;cursor:pointer;font-weight:bold}
+.btn-bayar{background:#16a34a;color:#fff}
+.btn-reset{background:#f1f5f9;margin-top:8px}
+#struk{background:#f8fafc;padding:12px;border-radius:8px;margin-top:15px;font-size:13px;white-space:pre-line;display:none}
+</style>
+</head>
+<body>
+<header><h1>🛒 Kasir Toko ATK Berkah</h1><p>Aplikasi Sederhana - Mata Kuliah Pemrograman Terstruktur</p></header>
+<div class="container">
+<div><h2 style="margin-bottom:15px">Daftar Produk</h2><div class="produk-grid" id="daftarProduk"></div></div>
+<div class="keranjang"><h2>🧺 Keranjang</h2><div id="isiKeranjang"><p style="color:#888">Keranjang masih kosong</p></div><div class="total" id="totalBelanja"></div><div class="bayar"><label>Uang Bayar (Rp)</label><input type="number" id="uangBayar" placeholder="Contoh: 50000"><button class="btn-bayar" onclick="checkout()">BAYAR SEKARANG</button><button class="btn-reset" onclick="resetTransaksi()">Reset</button></div><div id="struk"></div></div>
+</div>
+<script>
+let produk=[{id:1,nama:"Buku Tulis",harga:5000,emoji:"📓"},{id:2,nama:"Pulpen Hitam",harga:3000,emoji:"🖊️"},{id:3,nama:"Pensil 2B",harga:2500,emoji:"✏️"},{id:4,nama:"Penghapus",harga:2000,emoji:"🧽"},{id:5,nama:"Penggaris 30cm",harga:7000,emoji:"📏"},{id:6,nama:"Kertas HVS A4",harga:45000,emoji:"📄"}];
+let keranjang=[];
+function tampilkanProduk(){let html="";produk.forEach(function(p){html+=`<div class="card"><div class="emoji">${p.emoji}</div><h3>${p.nama}</h3><div class="harga">Rp ${p.harga.toLocaleString('id-ID')}</div><button onclick="tambahKeranjang(${p.id})">+ Tambah</button></div>`});document.getElementById("daftarProduk").innerHTML=html}
+function tambahKeranjang(id){let cari=produk.find(function(p){return p.id===id});let sudahAda=keranjang.find(function(k){return k.id===id});if(sudahAda){sudahAda.jumlah++}else{keranjang.push({...cari,jumlah:1})}tampilkanKeranjang()}
+function tampilkanKeranjang(){let list=document.getElementById("isiKeranjang");let totalDiv=document.getElementById("totalBelanja");if(keranjang.length===0){list.innerHTML="<p style='color:#888'>Keranjang masih kosong</p>";totalDiv.innerHTML="";return}let html="";let subtotal=0;keranjang.forEach(function(k,index){let totalItem=k.harga*k.jumlah;subtotal+=totalItem;html+=`<div class="item"><span>${k.nama} x ${k.jumlah}</span><span>Rp ${totalItem.toLocaleString('id-ID')} <button onclick="hapusItem(${index})">x</button></span></div>`});let diskon=0;if(subtotal>=50000){diskon=subtotal*0.1}let totalAkhir=subtotal-diskon;list.innerHTML=html;totalDiv.innerHTML=`Subtotal: Rp ${subtotal.toLocaleString('id-ID')}<br>Diskon: - Rp ${diskon.toLocaleString('id-ID')}<br><b>Total Bayar: Rp ${totalAkhir.toLocaleString('id-ID')}</b>`}
+function hapusItem(index){keranjang.splice(index,1);tampilkanKeranjang()}
+function checkout(){if(keranjang.length===0){alert("Keranjang masih kosong!");return}let subtotal=0;keranjang.forEach(k=>subtotal+=k.harga*k.jumlah);let diskon=subtotal>=50000?subtotal*0.1:0;let totalAkhir=subtotal-diskon;let uang=parseInt(document.getElementById("uangBayar").value);if(isNaN(uang)||uang<totalAkhir){alert("Uang bayar kurang! Total: Rp "+totalAkhir.toLocaleString('id-ID'));return}let kembalian=uang-totalAkhir;let struk="=== STRUK BELANJA ===\n";keranjang.forEach(k=>{struk+=`${k.nama} x${k.jumlah} = Rp ${(k.harga*k.jumlah).toLocaleString('id-ID')}\n`});struk+=`--------------------\nSubtotal: Rp ${subtotal.toLocaleString('id-ID')}\nDiskon: Rp ${diskon.toLocaleString('id-ID')}\nTOTAL: Rp ${totalAkhir.toLocaleString('id-ID')}\nBayar: Rp ${uang.toLocaleString('id-ID')}\nKembalian: Rp ${kembalian.toLocaleString('id-ID')}\n\nTerima Kasih!`;let strukDiv=document.getElementById("struk");strukDiv.style.display="block";strukDiv.innerText=struk;alert("Pembayaran Berhasil! Kembalian: Rp "+kembalian.toLocaleString('id-ID'))}
+function resetTransaksi(){keranjang=[];document.getElementById("uangBayar").value="";document.getElementById("struk").style.display="none";tampilkanKeranjang()}
+tampilkanProduk();
+</script>
+</body>
+</html>
